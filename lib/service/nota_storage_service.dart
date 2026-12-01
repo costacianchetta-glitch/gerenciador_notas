@@ -75,4 +75,23 @@ class NotaStorageService {
     notas.add(novaNota); // insere a nova nota no fim da lista
     await salvarLista(notas); // Grava a Lista inteira novamente
   }
+
+  Future<void> atualizarNota(Nota notaAtualizada) async {
+    final notas = await listarNotas();
+    final indice = notas.indexWhere(
+    (nota) => nota.id == notaAtualizada.id);
+    
+    if (indice == -1) {
+      throw StateError( 'Nota não encontrada');
+    }
+
+    notas[indice] = notaAtualizada;
+    await salvarLista(notas);
+  }
+
+  Future<void> excluirNota(String id) async {
+    final notas = await listarNotas();
+    notas.removeWhere((nota) => nota.id == id);
+    await salvarLista(notas);
+  }
 }

@@ -7,7 +7,8 @@ import 'package:gerenciador_notas/widgets/custom_text_field.dart';
 import 'package:provider/provider.dart';
 
 class NotaFormScreen extends StatefulWidget {
-  const NotaFormScreen({super.key});
+  final Nota? nota;
+  const NotaFormScreen({super.key, this.nota});
   @override
   State<NotaFormScreen> createState() => _NotaFomrScreenState();
 }
@@ -17,6 +18,13 @@ class _NotaFomrScreenState extends State<NotaFormScreen> {
   final _conteudoController = TextEditingController();
   final _storage = NotaStorageService();
   bool _salvando = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tituloController.text = widget.nota?.titulo ?? '';
+    _conteudoController.text = widget.nota?.conteudo ?? '';
+  }
 
   Future<void> _salvar() async {
     final titulo = _tituloController.text.trim();
@@ -30,21 +38,28 @@ class _NotaFomrScreenState extends State<NotaFormScreen> {
 
     setState(() => _salvando = true);
 
-    final nota = Nota(
-      id: DateTime.now().microsecondsSinceEpoch.toString(), // id personalizado
-      titulo: titulo, // titulo da anotação
-      conteudo: conteudo, // conteudo da anotação
-    );
+    final Provider = context.read<NotasProviders>();
 
     try {
-      await context.read<NotasProviders>().adicionarNota(
-        nota,
-      ); //aguarda e  grava
+      if (widget.nota == null) {
+        final novaNota = Nota(
+          id: DateTime.now().microsecondsSinceEpoch
+              .toString(), // id personalizado
+          titulo: titulo, // titulo da anotação
+          conteudo: conteudo, // conteudo da anotação
+        );
+        await Provider.adicionarNota(novaNota);
+      } else {
+        final notaEditada = Nota(
+          id: widget.nota!.id,
+          titulo: titulo,
+          conteudo: conteudo,
+        );
+        await Provider.atualizarNota(notaEditada);
+      }
       if (!mounted) return;
-      // pop fecha o cadastro e devolve o true para home
-      Navigator.pop(context, true);
+      Navigator.pop(context); // Volta para a tela anterior
     } catch (erro) {
-      if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('Não foi possivel Salvar.')));
 
@@ -61,8 +76,11 @@ class _NotaFomrScreenState extends State<NotaFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final editando = widget.nota != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Cadastrar Nota')),
+      appBar: AppBar(
+        title:  Text(editando ? 'Editar Nota' : 'Cadastrar Nota'),
+      ),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
