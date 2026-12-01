@@ -1,5 +1,6 @@
+
 import 'package:flutter/material.dart';
-import 'package:gerenciador_notas/secreens/home_screen.dart';
+import 'package:gerenciador_notas/screens/home_screen.dart';
 
 // StatefulWidget: a tela precisa executar ações no sei ciclo de vida
 class SplashScreen extends StatefulWidget {
